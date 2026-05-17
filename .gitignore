@@ -1,0 +1,84 @@
+# .gitignore untuk proyek C# / .NET
+
+# Build Folders
+bin/
+obj/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Visual Studio Code
+.vscode/
+
+# Rider
+.idea/
+*.sln.iml
+
+# NuGet
+*.nupkg
+packages/
+project.assets.json
+.nuget/
+
+# Rider caches
+.idea/
+.recentlyUsed
+
+# Azure DevOps
+*.publishsettings
+
+# Resharper
+_ReSharper*/
+*.ReSharper
+*.resharper
+
+# DotCover
+*.dotCover
+
+# TeamCity
+.teamcity/
+
+# Logs
+*.log
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Package managers
+package-lock.json
+packages.lock.json
+
+# Publish output
+publish/
+
+# User-specific files
+*.rsuser
+*.suo
+*.user
+*.userprefs
+
+# Temporary files
+*.tmp
+*.temp
+
+# Backup files
+*.bak
+*.Backup
+
+# Others
+*.db
+*.db-shm
+*.db-wal
+
+# Ignore NuGet temporary files
+**/obj/**/project.assets.json
+
+# JetBrains Rider
+.idea/
+
+# End of .gitignore
