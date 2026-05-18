@@ -1,8 +1,10 @@
+namespace Gestalt.JsonCore;
+
 using System.Collections;
 using System.Reflection;
 using System.Text.Json.Serialization;
 
-static class JsonCore
+public static class JsonCore
 {
     private static int _ParseIterator = 0;
     public static void Serialize(object Object, string filePath)
@@ -23,13 +25,20 @@ static class JsonCore
 
         result["data"] = _ReadValue(raw_json);
 
+        _SkipVoid(raw_json);
+
+        if(_ParseIterator < raw_json.Length)
+        {
+            throw new FormatException("Json was not in correct format!");
+        }
+
         return result;
     }
 
-    private static string _ReadKey(string json)
+    private static string _ReadString(string json)
     {
 
-        SkipVoid(json);
+        _SkipVoid(json);
 
         if(json[_ParseIterator] != '"')
         {
@@ -64,14 +73,14 @@ static class JsonCore
 
         _ParseIterator++;
 
-        SkipVoid(json);
+        _SkipVoid(json);
 
         return result;
     }
 
     private static object _ReadValue(string json)
     {
-        SkipVoid(json);
+        _SkipVoid(json);
 
         char start = json[_ParseIterator];
 
@@ -97,35 +106,48 @@ static class JsonCore
 
             result = list;
         }
-        else if (char.IsDigit(start))
+        else if (start == '-' || char.IsDigit(start))
         {
             result = _ReadNumber(json);
         }
         else if(start == '"')
         {
-            result =  _ReadKey(json);
+            result =  _ReadString(json);
         }
         else
         {
             string remain = json.Substring(_ParseIterator, 4);
 
-            _ParseIterator = _ParseIterator + 4;
-
-            result =  remain switch
+            if(remain == "true" || remain == "null")
             {
-                "true" => true,
-                "false" => false,
-                "null" => null,
-                _ => throw new FormatException("Json was not in correct format! remain:\n" + remain + " " +(remain[0] - 0))
-            };
+                result = remain switch
+                {
+                    "true" => true,
+                    "null" => null
+                };
+
+                _ParseIterator = _ParseIterator + 4;
+            }
+            else
+            {
+                remain = json.Substring(_ParseIterator, 5);
+
+                result = remain switch
+                {
+                    "false" => false,
+                    _ => throw new FormatException("Json was not in correct format!")
+                };
+
+                _ParseIterator = _ParseIterator + 5;
+            }
         }
 
-        SkipVoid(json);
+        _SkipVoid(json);
 
         return result;
     }
 
-    public static double _ReadNumber(string json)
+    private static double _ReadNumber(string json)
     {
         double result = 0;
         double floating = 0.1;
@@ -257,7 +279,7 @@ static class JsonCore
 
     private static void _ReadToken(string json)
     {
-        SkipVoid(json);
+        _SkipVoid(json);
 
         if(json[_ParseIterator] != ':')
         {
@@ -266,21 +288,42 @@ static class JsonCore
 
         _ParseIterator++;
 
-        SkipVoid(json);
+        _SkipVoid(json);
     }
 
     private static void RecurseObject(Dictionary<string, object> map, string json)
     {
+        _SkipVoid(json);
+
+        if(json[_ParseIterator] == '}')
+        {
+            _ParseIterator++;
+
+            return;
+        }
+
+        bool hasData = true;
+
         for (; ;)
         {
             if(json[_ParseIterator] == '}')
             {
+                if (hasData)
+                {
+                    throw new FormatException("Json was not in correct format!");
+                }
+
                 _ParseIterator++;
                 
                 return;
             }
 
-            string key = _ReadKey(json);
+            if (!hasData)
+            {
+                throw new FormatException("Json was not in correct format!");
+            }
+
+            string key = _ReadString(json);
 
             _ReadToken(json);
 
@@ -288,32 +331,75 @@ static class JsonCore
 
             map[key] = value;
 
-            if(json[_ParseIterator] == ',') _ParseIterator++;
+            hasData = false;
+
+            if(json[_ParseIterator] == ',') 
+            {
+                hasData = true;
+
+                _ParseIterator++;
+            }
         }
     }
 
     private static void RecurseList(List<object> list, string json)
     {
+        _SkipVoid(json);
+
+        if(json[_ParseIterator] == ']')
+        {
+            _ParseIterator++;
+
+            return;
+        }
+
+        bool hasData = true;
+
         for (; ;)
         {
             if(json[_ParseIterator] == ']')
             {
+                if (hasData)
+                {
+                    throw new FormatException("Json was not in correct format!");
+                }
+
                 _ParseIterator++;
 
                 return;
+            }
+
+            if (!hasData)
+            {
+                throw new FormatException("Json was not in correct format!");
             }
 
             object value = _ReadValue(json);
 
             list.Add(value);
 
-            if(json[_ParseIterator] == ',') _ParseIterator++;
+            hasData = false;
+
+            if(json[_ParseIterator] == ',') 
+            {
+                hasData = true;
+
+                _ParseIterator++;
+            }
         }
     }
 
-    private static void SkipVoid(string json)
+    private static void _SkipVoid(string json)
     {
-        while(_ParseIterator < json.Length && (json[_ParseIterator] == ' ' || json[_ParseIterator] == '\r' || json[_ParseIterator] == '\n'))
+        while(
+            _ParseIterator < json.Length && 
+            (
+                json[_ParseIterator] == ' ' || 
+                json[_ParseIterator] == '\r' ||
+                json[_ParseIterator] == '\n' ||
+                json[_ParseIterator] == '\t'
+            )
+        )
         {
             _ParseIterator++;
         }
