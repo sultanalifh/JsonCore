@@ -1,4 +1,5 @@
 ﻿using System.Reflection;
+using Gestalt.JsonCore;
 
 class Prog
 {
@@ -12,7 +13,7 @@ class Prog
 
         parent.targetClass = [children, abogoba];
 
-        // JsonCore.Serialize(parent, "parent.model");
+        JsonCore.Serialize(parent, "parent.model", true);
         
         // JsonCore.Parse("parent.model");
     }

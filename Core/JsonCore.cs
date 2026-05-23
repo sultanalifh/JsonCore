@@ -7,11 +7,11 @@ using System.Text.Json.Serialization;
 public static class JsonCore
 {
     private static int _ParseIterator = 0;
-    public static void Serialize(object Object, string filePath)
+    public static void Serialize(object Object, string filePath, bool beautify = false)
     {
         using(StreamWriter writer = new StreamWriter(filePath))
         {   
-            RecurseSerialize(writer, Object);
+            RecurseSerialize(writer, Object, beautify);
         }
     }
 
@@ -405,7 +405,7 @@ public static class JsonCore
         }
     }
 
-    private static void RecurseSerialize(StreamWriter writer, object? Object)
+    private static void RecurseSerialize(StreamWriter writer, object? Object, bool beautify, string tabs = "")
     {
         if(
             Object is int ||
@@ -443,6 +443,11 @@ public static class JsonCore
         {
             writer.Write("[");
 
+            if (beautify)
+            {
+                writer.Write("\n\t" + tabs);
+            }
+
             var array = Object switch
             {
                 Array => (Array) Object,
@@ -453,11 +458,24 @@ public static class JsonCore
 
             foreach(object child in array)
             {
-                if(iterations > 0) writer.Write(',');
+                if(iterations > 0)
+                {
+                    writer.Write(',');
 
-                RecurseSerialize(writer, child);
+                    if (beautify)
+                    {
+                        writer.Write("\n\t" + tabs);
+                    }
+                }
+
+                RecurseSerialize(writer, child, beautify, tabs + '\t');
 
                 iterations++;
+            }
+
+            if (beautify)
+            {
+                writer.Write("\n" + tabs);
             }
 
             writer.Write("]");
@@ -465,6 +483,11 @@ public static class JsonCore
         else
         {
             writer.Write('{');
+
+            if (beautify)
+            {
+                writer.Write("\n\t" + tabs);
+            }
 
             Type type = Object.GetType();
 
@@ -485,9 +508,14 @@ public static class JsonCore
 
                 writer.Write(",");
 
+                if (beautify)
+                {
+                    writer.Write("\n\t" + tabs);
+                }
+
                 writer.Write($"\"{fieldName}\":");
 
-                RecurseSerialize(writer, field.GetValue(Object));
+                RecurseSerialize(writer, field.GetValue(Object), beautify, tabs + "\t");
             }
 
             foreach(PropertyInfo property in properties)
@@ -500,9 +528,19 @@ public static class JsonCore
 
                 writer.Write(",");
 
+                if (beautify)
+                {
+                    writer.Write("\n\t" + tabs);
+                }
+
                 writer.Write($"\"{propertyName}\":");
 
-                RecurseSerialize(writer, property.GetValue(Object));
+                RecurseSerialize(writer, property.GetValue(Object), beautify, tabs + "\t");
+            }
+
+            if (beautify)
+            {
+                writer.Write("\n" + tabs);
             }
 
             writer.Write('}');
