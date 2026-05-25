@@ -1,127 +1,96 @@
 ## بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
 
-# MLFromScratch
+# JsonCore
 
-MLFromScratch is a Machine Learning and Deep Learning project built entirely from scratch in C#.
+JsonCore is a lightweight JSON serialization and parsing library built from scratch in C#.
 
-This project exists as a learning journey focused on understanding how Machine Learning systems actually work internally rather than simply using existing libraries.
+This project was initially created as an internal utility for my Machine Learning framework to support model checkpointing, save/load functionality, and object serialization.
 
-The goal is not only to train models, but also to understand the mathematics, training dynamics, architecture design, and engineering principles behind modern Machine Learning systems.
+Current goals:
 
-This project emphasizes:
-
-* Learning by building
-* Strong fundamentals
-* Understanding over abstraction
-* Practical implementation
-* Minimal dependency usage
-
----
-
-## Branch Architecture
-
-### master
-
-Current development and active progress branch.
-
-### MLP-Arc
-
-Focuses on Multi-Layer Perceptron architecture and foundational Deep Learning concepts.
-
-Topics explored:
-
-✅ Linear Regression
-
-✅ Gradient Descent
-
-✅ Backpropagation
-
-✅ Binary Cross Entropy
-
-✅ Neural Networks
-
-✅ Activation Functions
-
-* Sigmoid
-* ReLU
-* LeakyReLU
-
-✅ Normalization
-
-* LayerNorm
-
-✅ Regularization
-
-* Dropout
-* L2 Regularization
-
-✅ Optimizers
-
-* SGD
-* Momentum
-* Adam
-
-✅ Weight Initialization
-
-✅ Mini-batch Training
-
-✅ Validation Tracking
-
-✅ Model Checkpointing
-
-✅ Save / Load Model Support
-
-✅ Gradient Checking
-
-✅ Training Dynamics Analysis
-
-* Underfitting
-* Overfitting
-* Vanishing Gradients
-* Exploding Gradients
-* Activation Collapse
+- Lightweight
+- Recursive parser design
+- Reflection-based serialization
+- Minimal dependencies
+- One-pass parsing approach
+- Designed for integration with custom frameworks
 
 ---
 
-### CNN-Arc
+## Current Features
 
-Focuses on image-based learning and convolutional architectures.
+✅ Serialize primitive values
 
-Current progress:
+✅ Serialize objects using reflection
 
-🚧 Convolution Operations
+✅ Serialize arrays and collections
 
-🚧 Feature Maps
+✅ Recursive object traversal
 
-🚧 Filters / Kernels
+✅ Parse numbers
+- Integer
+- Floating point
+- Scientific notation (`1e-5`, `1e+3`, etc.)
 
-🚧 Pooling Layers
+✅ Parse:
+- Objects
+- Arrays
+- Strings
+- Boolean
+- Null values
 
-🚧 Tensor Operations
-
-🚧 MNIST
-
-🚧 CNN Architecture
+✅ Save/Load support for Neural Network checkpoints
 
 ---
 
-## Philosophy
+## Example
+Input
+```csharp
+TargetClass parent = new TargetClass(
+    21,
+    "Hello World",
+    new List<int>() {1,2,5,2},
+    null
+);
 
-The objective of this project is not:
-
-```text
-"How to use Machine Learning libraries."
+JsonCore.Serialize(parent, "parent.model");
 ```
+Output
 
-The objective is:
-
-```text
-"How Machine Learning libraries are built."
 ```
+{
+    "type":"TargetClass",
+    "message":"Hello World",
+    "numbers":[1,2,5,2],
+    "targetClass":null,
+    "myNumber":21
+}
+```
+## Project Status
+Current version: JsonCore v0.1.1
 
----
+Current purpose: Internal usage for MLFromScratch framework
+
+## Future Plans
+- Dynamic object reconstruction (ParseToObject<T>())
+- Better polymorphic support
+- Performance optimization
+- Improved error reporting
+- Streaming support
+- More robust parser validation
+
+## Standards
+Current implementation partially follows JSON specifications.
+
+Final versions aim to fully support:
+
+- ECMA-404 — The JSON Data Interchange Standard
+- RFC 8259 — The JavaScript Object Notation (JSON) Data Interchange Format
 
 ## Notes
+This project is still evolving and may contain limitations or edge cases.
+
+JsonCore was built primarily as a learning project and infrastructure component for larger projects.
 
 Made with curiosity, persistence, and countless debugging sessions.
 
