@@ -2,6 +2,7 @@ namespace Gestalt.JsonCore;
 
 using System.Collections;
 using System.Reflection;
+using System.Text;
 using System.Text.Json.Serialization;
 
 public static class JsonCore
@@ -47,7 +48,7 @@ public static class JsonCore
 
         _ParseIterator++;
 
-        string result = "";
+        StringBuilder result = new StringBuilder();
 
         for(; json[_ParseIterator] != '"'; _ParseIterator++)
         {
@@ -55,7 +56,7 @@ public static class JsonCore
             {
                 _ParseIterator++;
 
-                result += json[_ParseIterator] switch
+                result.Append(json[_ParseIterator] switch
                 {
                     'b' => '\b',
                     'f' => '\f',
@@ -63,11 +64,11 @@ public static class JsonCore
                     'r' => '\r',
                     't' => '\t',
                     _ => json[_ParseIterator]
-                };
+                });
             }
             else
             {
-                result += json[_ParseIterator];
+                result.Append(json[_ParseIterator]);
             }
         }
 
@@ -75,7 +76,7 @@ public static class JsonCore
 
         _SkipVoid(json);
 
-        return result;
+        return result.ToString();
     }
 
     private static object _ReadValue(string json)
@@ -149,6 +150,7 @@ public static class JsonCore
 
     private static double _ReadNumber(string json)
     {
+        int firstDigit = -1;
         double result = 0;
         double floating = 0.1;
         double exp = 0;
@@ -176,9 +178,7 @@ public static class JsonCore
         {
             if(
                 char.IsDigit(json[_ParseIterator]) &&
-                _ParseIterator - 1 >= 0 && 
-                json[_ParseIterator - 1] == '0' &&
-                result == 0 && 
+                firstDigit == 0 &&
                 !onFloat &&
                 !expFound
             )
@@ -233,6 +233,10 @@ public static class JsonCore
             }
             else
             {
+                if(firstDigit == -1)
+                {
+                    firstDigit = json[_ParseIterator] - '0';
+                }
                 if (expFound)
                 {
                     exp = exp * 10 + (json[_ParseIterator] - '0');
